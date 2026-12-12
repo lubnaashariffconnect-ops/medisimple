@@ -21,11 +21,11 @@ reads it aloud, and shares it with family on WhatsApp.
 HTML, CSS, JavaScript, Web Speech API, LocalStorage, GitHub Pages
 
 ## Live Demo
-https://yourusername.github.io/medisimple/
+https://lubnaashariffconnect-ops.github.io/medisimple/
 
 ## Future Scope
 Prescription photo scanning (OCR), more languages, reminder
 notifications, caregiver dashboard.
 
 ## Team
-Caffeine compilers
+Caffeine Compilers
