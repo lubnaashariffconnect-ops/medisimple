@@ -1,4 +1,4 @@
-# medisimple
+# MediSimple
 Your medicines, in your language, read aloud.
 
 ## Problem
