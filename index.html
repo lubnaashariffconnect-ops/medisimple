@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediSimple – Your medicines, in your language</title>
+<style>
+:root{--ink:#10302c;--bg:#f4f8f7;--card:#fff;--line:#d5e3e0;--main:#0f6b5f;--main-d:#0a4d44;--amber:#f2a33a;--warn:#b3402a;--muted:#587571}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{background:var(--main-d);color:#fff;padding:22px 16px 26px}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+header .wrap{padding:0}
+h1{margin:0 0 4px;font-size:1.9rem;letter-spacing:-.5px}
+header p{margin:0;opacity:.9;font-size:1.05rem}
+.lang{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.lang button{border:2px solid #ffffff66;background:transparent;color:#fff;padding:8px 16px;border-radius:999px;font-size:1rem;cursor:pointer}
+.lang button.on{background:var(--amber);border-color:var(--amber);color:#2b1a00;font-weight:700}
+main{padding:20px 0 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}
+h2{margin:0 0 12px;font-size:1.25rem}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input[type=text]{width:100%;padding:12px;border:2px solid var(--line);border-radius:10px;font-size:1.05rem}
+input[type=text]:focus,button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;user-select:none;font-size:1rem}
+.chip input{width:18px;height:18px}
+.chip:has(input:checked){border-color:var(--main);background:#e3f3f0}
+.btn{background:var(--main);color:#fff;border:0;border-radius:10px;padding:13px 20px;font-size:1.05rem;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--main-d)}
+.btn.alt{background:#fff;color:var(--main-d);border:2px solid var(--main)}
+.btn.warn{background:#fff;color:var(--warn);border:2px solid var(--warn)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.slot{border-left:8px solid var(--amber);background:#fffaf1;border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.slot.m{border-color:#f2a33a}.slot.a{border-color:#e0702f}.slot.e{border-color:#7a5bb5}.slot.n{border-color:#2b4a8c}
+.slot h3{margin:0 0 6px;font-size:1.3rem}
+.med{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-top:1px dashed var(--line);font-size:1.15rem}
+.med:first-of-type{border-top:0}
+.med small{display:block;color:var(--muted);font-size:.95rem}
+.x{background:none;border:0;color:var(--warn);font-size:1.3rem;cursor:pointer}
+.empty{color:var(--muted);padding:6px 0}
+.note{font-size:.9rem;color:var(--muted)}
+.why{background:#e3f3f0;border-radius:12px;padding:14px;margin-bottom:18px}
+.why b{color:var(--main-d)}
+@media print{header,.card.form,.actions,.why,.x,.lang{display:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>MediSimple</h1>
+<p id="tagline"></p>
+<div class="lang" role="group" aria-label="Language">
+<button data-l="en">English</button><button data-l="hi">हिन्दी</button><button data-l="kn">ಕನ್ನಡ</button>
+</div></div></header>
+
+<main class="wrap">
+<div class="why" id="why"></div>
+
+<section class="card form">
+<h2 id="tAdd"></h2>
+<label for="name" id="tName"></label>
+<input type="text" id="name" autocomplete="off" placeholder="e.g. Metformin 500mg">
+<label id="tWhen"></label>
+<div class="row" id="times"></div>
+<label id="tFood"></label>
+<div class="row" id="food"></div>
+<div class="actions">
+<button class="btn" id="addBtn"></button>
+<button class="btn alt" id="demoBtn"></button>
+</div>
+</section>
+
+<section class="card">
+<h2 id="tPlan"></h2>
+<div id="plan"></div>
+<div class="actions">
+<button class="btn" id="speakBtn"></button>
+<button class="btn alt" id="waBtn"></button>
+<button class="btn alt" id="printBtn"></button>
+<button class="btn warn" id="clearBtn"></button>
+</div>
+</section>
+<p class="note" id="disc"></p>
+</main>
+
+<script>
+const T={
+en:{tag:"Your medicines, explained in your language, read aloud.",
+why:"<b>The problem:</b> Many elderly patients and first-time patients cannot read doctors' handwriting or English prescriptions. They skip doses or take the wrong tablet at the wrong time. <b>Our fix:</b> type the prescription once and get a simple picture-style daily plan, in your language, that can be spoken aloud and shared with family.",
+add:"Add a medicine",name:"Medicine name and strength",when:"When to take it",food:"With food?",
+slots:{m:"Morning",a:"Afternoon",e:"Evening",n:"Night"},
+foods:{b:"Before food",a:"After food",w:"With food"},
+addBtn:"Add medicine",demo:"Try example",plan:"Today's medicine plan",
+speak:"Read aloud",wa:"Share on WhatsApp",print:"Print",clear:"Clear all",
+none:"Nothing to take.",empty:"No medicines added yet. Add one above or tap “Try example”.",
+take:"Take",say:"Your medicine plan.",nameMissing:"Please enter the medicine name and choose at least one time.",
+disc:"This tool helps you remember what your doctor prescribed. It does not give medical advice. Always follow your doctor or pharmacist.",speechLang:"en-IN"},
+hi:{tag:"आपकी दवाइयाँ, आपकी भाषा में, बोलकर सुनाई जाएँगी।",
+why:"<b>समस्या:</b> कई बुज़ुर्ग और नए मरीज़ डॉक्टर की लिखावट या अंग्रेज़ी पर्ची पढ़ नहीं पाते। वे खुराक भूल जाते हैं या ग़लत समय पर दवा ले लेते हैं। <b>हमारा हल:</b> पर्ची एक बार लिखें और अपनी भाषा में आसान दैनिक योजना पाएँ, जिसे बोलकर सुना जा सकता है और परिवार को भेजा जा सकता है।",
+add:"दवा जोड़ें",name:"दवा का नाम और मात्रा",when:"कब लेनी है",food:"खाने के साथ?",
+slots:{m:"सुबह",a:"दोपहर",e:"शाम",n:"रात"},
+foods:{b:"खाने से पहले",a:"खाने के बाद",w:"खाने के साथ"},
+addBtn:"दवा जोड़ें",demo:"उदाहरण देखें",plan:"आज की दवा योजना",
+speak:"बोलकर सुनाएँ",wa:"व्हाट्सऐप पर भेजें",print:"प्रिंट करें",clear:"सब हटाएँ",
+none:"कोई दवा नहीं।",empty:"अभी कोई दवा नहीं जोड़ी गई। ऊपर जोड़ें या “उदाहरण देखें” दबाएँ।",
+take:"लें",say:"आपकी दवा की योजना।",nameMissing:"कृपया दवा का नाम लिखें और कम से कम एक समय चुनें।",
+disc:"यह टूल आपको डॉक्टर की बताई दवाएँ याद रखने में मदद करता है। यह चिकित्सा सलाह नहीं देता। हमेशा अपने डॉक्टर या फ़ार्मासिस्ट की बात मानें।",speechLang:"hi-IN"},
+kn:{tag:"ನಿಮ್ಮ ಔಷಧಿಗಳು, ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ, ಧ್ವನಿಯಲ್ಲಿ ಓದಿ ಹೇಳಲಾಗುತ್ತದೆ.",
+why:"<b>ಸಮಸ್ಯೆ:</b> ಅನೇಕ ಹಿರಿಯರು ಮತ್ತು ಹೊಸ ರೋಗಿಗಳು ವೈದ್ಯರ ಕೈಬರಹ ಅಥವಾ ಇಂಗ್ಲಿಷ್ ಚೀಟಿಯನ್ನು ಓದಲಾಗುವುದಿಲ್ಲ. ಅವರು ಮಾತ್ರೆ ಮರೆಯುತ್ತಾರೆ ಅಥವಾ ತಪ್ಪು ಸಮಯದಲ್ಲಿ ತೆಗೆದುಕೊಳ್ಳುತ್ತಾರೆ. <b>ನಮ್ಮ ಪರಿಹಾರ:</b> ಚೀಟಿಯನ್ನು ಒಮ್ಮೆ ಬರೆಯಿರಿ, ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಸುಲಭ ದಿನದ ಯೋಜನೆ ಪಡೆಯಿರಿ; ಅದನ್ನು ಧ್ವನಿಯಲ್ಲಿ ಕೇಳಬಹುದು ಮತ್ತು ಕುಟುಂಬಕ್ಕೆ ಕಳುಹಿಸಬಹುದು.",
+add:"ಔಷಧಿ ಸೇರಿಸಿ",name:"ಔಷಧಿಯ ಹೆಸರು ಮತ್ತು ಪ್ರಮಾಣ",when:"ಯಾವಾಗ ತೆಗೆದುಕೊಳ್ಳಬೇಕು",food:"ಊಟದೊಂದಿಗೆ?",
+slots:{m:"ಬೆಳಿಗ್ಗೆ",a:"ಮಧ್ಯಾಹ್ನ",e:"ಸಂಜೆ",n:"ರಾತ್ರಿ"},
+foods:{b:"ಊಟಕ್ಕೆ ಮೊದಲು",a:"ಊಟದ ನಂತರ",w:"ಊಟದೊಂದಿಗೆ"},
+addBtn:"ಔಷಧಿ ಸೇರಿಸಿ",demo:"ಉದಾಹರಣೆ ನೋಡಿ",plan:"ಇಂದಿನ ಔಷಧಿ ಯೋಜನೆ",
+speak:"ಧ್ವನಿಯಲ್ಲಿ ಕೇಳಿ",wa:"ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಕಳುಹಿಸಿ",print:"ಪ್ರಿಂಟ್",clear:"ಎಲ್ಲ ಅಳಿಸಿ",
+none:"ಯಾವುದೂ ಇಲ್ಲ.",empty:"ಇನ್ನೂ ಯಾವುದೇ ಔಷಧಿ ಸೇರಿಸಿಲ್ಲ. ಮೇಲೆ ಸೇರಿಸಿ ಅಥವಾ “ಉದಾಹರಣೆ ನೋಡಿ” ಒತ್ತಿ.",
+take:"ತೆಗೆದುಕೊಳ್ಳಿ",say:"ನಿಮ್ಮ ಔಷಧಿ ಯೋಜನೆ.",nameMissing:"ದಯವಿಟ್ಟು ಔಷಧಿಯ ಹೆಸರು ಬರೆಯಿರಿ ಮತ್ತು ಕನಿಷ್ಠ ಒಂದು ಸಮಯ ಆರಿಸಿ.",
+disc:"ಈ ಸಾಧನ ವೈದ್ಯರು ಹೇಳಿದ ಔಷಧಿಗಳನ್ನು ನೆನಪಿಡಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ. ಇದು ವೈದ್ಯಕೀಯ ಸಲಹೆ ನೀಡುವುದಿಲ್ಲ. ಯಾವಾಗಲೂ ನಿಮ್ಮ ವೈದ್ಯರು ಅಥವಾ ಔಷಧಿಕಾರರ ಮಾತು ಪಾಲಿಸಿ.",speechLang:"kn-IN"}
+};
+const ICON={m:"🌅",a:"☀️",e:"🌇",n:"🌙"};
+const $=id=>document.getElementById(id);
+let lang="en", meds=[];
+try{ lang=localStorage.getItem("ms_lang")||"en"; meds=JSON.parse(localStorage.getItem("ms_meds")||"[]"); }catch(e){}
+const save=()=>{try{localStorage.setItem("ms_meds",JSON.stringify(meds));localStorage.setItem("ms_lang",lang)}catch(e){}};
+
+function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+function planText(){
+  const t=T[lang];
+  let out=[t.say];
+  for(const k of ["m","a","e","n"]){
+    const items=meds.filter(x=>x.times.includes(k));
+    if(!items.length) continue;
+    out.push(`${t.slots[k]}: `+items.map(x=>`${x.name}, ${t.foods[x.food]}`).join("; "));
+  }
+  return out;
+}
+
+function render(){
+  const t=T[lang];
+  document.documentElement.lang=lang;
+  $("tagline").textContent=t.tag; $("why").innerHTML=t.why;
+  $("tAdd").textContent=t.add; $("tName").textContent=t.name; $("tWhen").textContent=t.when; $("tFood").textContent=t.food;
+  $("addBtn").textContent=t.addBtn; $("demoBtn").textContent=t.demo; $("tPlan").textContent=t.plan;
+  $("speakBtn").textContent="🔊 "+t.speak; $("waBtn").textContent=t.wa; $("printBtn").textContent=t.print; $("clearBtn").textContent=t.clear;
+  $("disc").textContent=t.disc;
+  document.querySelectorAll(".lang button").forEach(b=>b.classList.toggle("on",b.dataset.l===lang));
+  // keep form selections when switching language
+  const ct=[...document.querySelectorAll("#times input:checked")].map(i=>i.value);
+  const cf=(document.querySelector("#food input:checked")||{}).value||"a";
+  $("times").innerHTML=Object.keys(t.slots).map(k=>`<label class="chip"><input type="checkbox" value="${k}" ${ct.includes(k)?"checked":""}>${ICON[k]} ${t.slots[k]}</label>`).join("");
+  $("food").innerHTML=Object.keys(t.foods).map(k=>`<label class="chip"><input type="radio" name="f" value="${k}" ${k===cf?"checked":""}>${t.foods[k]}</label>`).join("");
+  // plan
+  if(!meds.length){ $("plan").innerHTML=`<p class="empty">${t.empty}</p>`; return; }
+  $("plan").innerHTML=["m","a","e","n"].map(k=>{
+    const items=meds.map((x,i)=>({x,i})).filter(o=>o.x.times.includes(k));
+    return `<div class="slot ${k}"><h3>${ICON[k]} ${t.slots[k]}</h3>`+
+      (items.length?items.map(o=>`<div class="med"><div>💊 <b>${esc(o.x.name)}</b><small>${t.take}: ${t.foods[o.x.food]}</small></div><button class="x" data-i="${o.i}" aria-label="remove">✕</button></div>`).join(""):`<div class="empty">${t.none}</div>`)+`</div>`;
+  }).join("");
+}
+
+document.querySelector(".lang").addEventListener("click",e=>{ if(e.target.dataset.l){lang=e.target.dataset.l;save();render();} });
+$("addBtn").onclick=()=>{
+  const name=$("name").value.trim();
+  const times=[...document.querySelectorAll("#times input:checked")].map(i=>i.value);
+  const food=document.querySelector("#food input:checked").value;
+  if(!name||!times.length){alert(T[lang].nameMissing);return;}
+  meds.push({name,times,food}); $("name").value="";
+  document.querySelectorAll("#times input").forEach(i=>i.checked=false);
+  save();render();
+};
+$("demoBtn").onclick=()=>{
+  meds=[{name:"Metformin 500mg",times:["m","n"],food:"a"},{name:"Amlodipine 5mg",times:["m"],food:"w"},{name:"Atorvastatin 10mg",times:["n"],food:"a"},{name:"Vitamin D3",times:["a"],food:"w"}];
+  save();render();
+};
+$("plan").addEventListener("click",e=>{ if(e.target.dataset.i!==undefined){meds.splice(+e.target.dataset.i,1);save();render();} });
+$("clearBtn").onclick=()=>{ if(confirm("OK?")){meds=[];save();render();} };
+$("printBtn").onclick=()=>window.print();
+$("waBtn").onclick=()=>{ window.open("https://wa.me/?text="+encodeURIComponent(planText().join("\n")),"_blank"); };
+$("speakBtn").onclick=()=>{
+  if(!("speechSynthesis" in window)){alert("Voice not supported on this browser.");return;}
+  speechSynthesis.cancel();
+  const lines=meds.length?planText():[T[lang].empty];
+  lines.forEach(l=>{const u=new SpeechSynthesisUtterance(l);u.lang=T[lang].speechLang;u.rate=.85;speechSynthesis.speak(u);});
+};
+render();
+</script>
+</body>
+</html>
